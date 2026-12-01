@@ -136,7 +136,7 @@ public static class ImageLoader
     }
 
     /// <summary>Copies <paramref name="src"/> into a new bitmap turned/flipped the way an EXIF orientation says.</summary>
-    internal static WriteableBitmap Orient(SKBitmap src, SKEncodedOrigin origin)
+    public static WriteableBitmap Orient(SKBitmap src, SKEncodedOrigin origin)
     {
         int w = src.Width, h = src.Height;
         var swap = origin is SKEncodedOrigin.LeftTop or SKEncodedOrigin.RightTop or SKEncodedOrigin.RightBottom or SKEncodedOrigin.LeftBottom;
