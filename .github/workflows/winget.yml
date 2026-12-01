@@ -18,5 +18,6 @@ jobs:
         uses: vedantmgoyal9/winget-releaser@v2
         with:
           identifier: pxdtek.ImageViewer
+          fork-user: joshpack
           installers-regex: '-win-x64\.zip$'
           token: ${{ secrets.WINGET_TOKEN }}
