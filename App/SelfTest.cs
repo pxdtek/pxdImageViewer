@@ -70,6 +70,19 @@ internal static class SelfTest
             Check(new FileInfo(png).Length > 1000, $"viewer renders off-screen at 800% ({png})");
             viewer.Canvas.Show(null);
 
+            // Opening a list at an image shows that image, not the first (with shuffle off and on).
+            var list = new List<string> { "a.png", "b.png", "c.png", "d.png" }.Select(n => Path.Combine(dir, n)).ToList();
+            foreach (var shuffle in new[] { false, true })
+            {
+                ViewerSettings.Current.Shuffle = shuffle;
+                var v = new ViewerControl();
+                v.Open(list, 2);
+                Check(v.CurrentPath == list[2], $"open at the clicked image, shuffle {(shuffle ? "on" : "off")} (got {Path.GetFileName(v.CurrentPath)})");
+                v.Open(list, 0);
+                Check(v.CurrentPath == list[0], $"reopen at another image, shuffle {(shuffle ? "on" : "off")}");
+            }
+            ViewerSettings.Current.Shuffle = false;
+
             // Off the UI thread: pxdUpdate awaits without ConfigureAwait, and the Avalonia context here is never pumped.
             Task.Run(() => UpdateChecks(Path.Combine(dir, "update"), Check)).Wait();
             Directory.Delete(dir, true);

@@ -320,8 +320,7 @@ public sealed class ViewerControl : Grid
         _files = files.ToList();
         if (_files.Count == 0) return;
         index = Math.Clamp(index, 0, _files.Count - 1);
-        BuildOrder(index);
-        _pos = 0;
+        BuildOrder(index); // puts _pos on the clicked image (in order, or first when shuffled)
         _direction = 1;
         _ = ShowCurrentAsync(fade: false, keep: null);
         if (slideshow) StartSlideshow();
