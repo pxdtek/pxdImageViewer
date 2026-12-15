@@ -70,7 +70,7 @@ public sealed class ViewerControl : Grid
     }
     private Func<Task<string?>>? _pickFile;
 
-    /// <summary>Sends the user to pxd support (the standalone app shows the feedback button only when this is set).</summary>
+    /// <summary>Opens Send feedback to pxd support (the standalone app shows the feedback button only when this is set).</summary>
     public Action? SendFeedback
     {
         get => _sendFeedback;
