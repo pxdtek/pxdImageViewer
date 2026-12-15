@@ -35,6 +35,7 @@ public sealed class ViewerControl : Grid
     private readonly TextBlock _zoomText = new();
     private readonly TextBlock _speedText = new();
     private readonly GlyphButton _play, _keepZoom, _shuffle, _grid, _infoButton, _full, _open;
+    private readonly TextButton _feedback;
 
     private List<string> _files = [];
     private List<int> _order = [];
@@ -68,6 +69,18 @@ public sealed class ViewerControl : Grid
         }
     }
     private Func<Task<string?>>? _pickFile;
+
+    /// <summary>Sends the user to pxd support (the standalone app shows the feedback button only when this is set).</summary>
+    public Action? SendFeedback
+    {
+        get => _sendFeedback;
+        set
+        {
+            _sendFeedback = value;
+            _feedback.IsVisible = value is not null;
+        }
+    }
+    private Action? _sendFeedback;
 
     /// <summary>The title row: the host window drags itself by it.</summary>
     public Control TitleBar => _top;
@@ -247,6 +260,8 @@ public sealed class ViewerControl : Grid
         bar.Children.Add(_full);
         _open = new GlyphButton(Glyphs.Open, "Open… (Ctrl+O)", () => _ = PickAndOpenAsync()) { IsVisible = false };
         bar.Children.Add(_open);
+        _feedback = new TextButton("?", "Send feedback: report a problem, ask a question or suggest an idea", () => _sendFeedback?.Invoke()) { IsVisible = false };
+        bar.Children.Add(_feedback);
 
         _pill = new Border
         {
