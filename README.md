@@ -19,7 +19,7 @@ It's a standalone app, and it's also the image viewer built into [pxd Commander]
 - **Formats:** JPEG, PNG, GIF and WebP (animated too), BMP, ICO, and through Windows' codecs TIFF, JPEG XR, HEIC,
   AVIF, JPEG XL and camera RAW (as far as the installed codecs allow). Camera photos are turned upright automatically.
 - Lossless rotate, full screen, a details panel, drag and drop, and settings that are remembered.
-- **Send feedback:** the **?** button on the bar opens [pxd support](https://pxdtek.com/support) to report a problem, ask a question or suggest an idea, and follow the ticket it opens.
+- **Send feedback:** the **?** button on the bar opens a small window to report a problem, ask a question or suggest an idea. It goes to [pxd support](https://pxdtek.com/support), and you get a ticket number and a page to follow it. The app's version, Windows version and the viewer's settings go with it only if you leave that ticked, and you can read them first.
 - **Stays up to date:** when a newer release is out, the standalone app updates itself before it opens (set `PXD_NO_UPDATE=1` to stop that).
 
 ![Zoomed far into a pixel-art image, with the pixel grid](docs/screenshots/pixels.png)

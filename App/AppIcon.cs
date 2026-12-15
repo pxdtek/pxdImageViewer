@@ -63,6 +63,9 @@ internal static class AppIcon
         return bmp;
     }
 
+    /// <summary>The icon as an image, for the Send feedback window's title bar.</summary>
+    public static IImage Brand() => Render(64);
+
     public static WindowIcon CreateWindowIcon()
     {
         using var bmp = Render(64);

@@ -1,0 +1,62 @@
+# Builds the native (AOT) Windows exe on a GitHub Windows machine and runs its --self-test there, so a release
+# doesn't need a local build. The zip and its .sha256 are kept on the run's page (Artifacts), ready to attach to a release.
+name: Windows build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Publish (native AOT, win-x64)
+        shell: pwsh
+        run: |
+          dotnet publish App\pxdImageViewer.csproj -c Release -r win-x64 -o publish --nologo
+          if ($LASTEXITCODE -ne 0) { throw "Publish failed." }
+          Get-ChildItem publish -Filter *.pdb | Remove-Item
+          Get-ChildItem publish | ForEach-Object { "{0}  {1:N1} MB" -f $_.Name, ($_.Length / 1MB) }
+
+      - name: Self-test the published exe
+        shell: pwsh
+        run: |
+          $report = Join-Path $env:RUNNER_TEMP 'selftest.txt'
+          $p = Start-Process publish\pxdImageViewer.exe -ArgumentList '--self-test', (Resolve-Path docs\screenshots\viewer.png), $report -PassThru -Wait
+          if (-not (Test-Path $report)) { throw "The self-test wrote no report (exit code $($p.ExitCode))." }
+          $lines = Get-Content $report
+          $lines | ForEach-Object { Write-Host $_ }
+          $lines | Where-Object { $_ -like 'PASS *' } | ForEach-Object { Write-Host "::notice title=self-test::$_" }
+          $fails = @($lines | Where-Object { $_ -like 'FAIL *' })
+          $fails | ForEach-Object { Write-Host "::error title=self-test::$_" }
+          if ($fails.Count -gt 0 -or -not ($lines | Where-Object { $_ -like 'PASS *' })) { throw "$($fails.Count) self-test check(s) failed." }
+
+      - name: Zip it the release way
+        id: zip
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content App\pxdImageViewer.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          $name = "pxdImageViewer-$version-win-x64.zip"
+          Compress-Archive -Path publish\* -DestinationPath $name
+          $hash = (Get-FileHash $name -Algorithm SHA256).Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText("$name.sha256", "$hash  $name`n", [Text.Encoding]::ASCII)
+          Write-Host "::notice title=release zip::$name $hash"
+          "name=$name" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.zip.outputs.name }}
+          path: |
+            ${{ steps.zip.outputs.name }}
+            ${{ steps.zip.outputs.name }}.sha256

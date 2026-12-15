@@ -15,7 +15,6 @@ internal static class Program
 
     public const string Repo = "pxdtek/pxdImageViewer";
     public const string AssetPattern = @"^pxdImageViewer-.*-win-x64\.zip$";
-    public const string SupportUrl = "https://pxdtek.com/support";
 
     [STAThread]
     public static void Main(string[] args)
@@ -63,6 +62,7 @@ internal sealed class ViewerApp : Application
     {
         RequestedThemeVariant = ThemeVariant.Dark;
         Styles.Add(new FluentTheme());
+        Styles.Add(pxdStandard.pxdChrome.Styles());
 
         // Title-bar buttons: a soft highlight, and red for close.
         Styles.Add(Hover("caption", ":pointerover", "#232A36"));
@@ -85,11 +85,8 @@ internal sealed class ViewerApp : Application
             var w = new ViewerWindow(canOpenFiles: true);
             try { w.Icon = AppIcon.CreateWindowIcon(); } catch { }
             // pxd App Standard rule 7: report a problem or idea to pxd support, which opens a ticket to follow.
-            w.Viewer.SendFeedback = () =>
-            {
-                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Program.SupportUrl) { UseShellExecute = true })?.Dispose(); }
-                catch { /* no browser: nothing to do */ }
-            };
+            pxdStandard.pxdChrome.Configure("pxdImageViewer", Path.GetDirectoryName(ViewerSettings.FilePath)!);
+            w.Viewer.SendFeedback = () => Feedback.Show(w);
             desktop.MainWindow = w;
             if (Program.StartPath is { } p && (File.Exists(p) || Directory.Exists(p)))
                 w.Viewer.Open(Path.GetFullPath(p), Program.StartSlideshow);

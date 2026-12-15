@@ -70,6 +70,11 @@ internal static class SelfTest
             Check(new FileInfo(png).Length > 1000, $"viewer renders off-screen at 800% ({png})");
             viewer.Canvas.Show(null);
 
+            // Send feedback (rule 7): the shared window draws, and a ticket goes to a stand-in desk on this computer.
+            pxdStandard.pxdChrome.Configure("pxdImageViewer", dir);
+            var feedback = Feedback.SelfTest(dir);
+            Check(feedback.Ok, "send feedback: " + feedback.Detail);
+
             // Opening a list at an image shows that image, not the first (with shuffle off and on).
             var list = new List<string> { "a.png", "b.png", "c.png", "d.png" }.Select(n => Path.Combine(dir, n)).ToList();
             foreach (var shuffle in new[] { false, true })
