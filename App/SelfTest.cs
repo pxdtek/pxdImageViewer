@@ -32,6 +32,13 @@ internal static class SelfTest
             using var img = ImageLoader.Load(image);
             Check(img.Width > 0, $"decoded {Path.GetFileName(image)}: {img.Width}×{img.Height} {img.Format} in {sw.ElapsedMilliseconds} ms");
 
+            var exif = Exif.Read(SampleExifJpeg());
+            string? Field(string name) => exif.FirstOrDefault(f => f.Name == name)?.Value;
+            Check(Field("Camera make") == "pxd" && Field("Exposure time") == "1/250 s" && Field("F-number") == "f/2.8" &&
+                  Field("ISO") == "400" && Field("Latitude")?.EndsWith("N  (51.5)") == true,
+                $"EXIF read from a JPEG: {string.Join("; ", exif.Select(f => f.Name + " = " + f.Value))}");
+            Check(Exif.Read(SampleExifJpeg()[..30]).Count == 0 && Exif.Read([]).Count == 0, "EXIF: cut-off or empty data gives no fields, no crash");
+
             var (files, index) = ImageFolder.Around(image);
             Check(index >= 0 && files.Count > 0, $"folder has {files.Count} images, this is #{index + 1}");
 
@@ -98,6 +105,31 @@ internal static class SelfTest
         }
         sb.AppendLine(fails == 0 ? "ALL PASSED" : $"{fails} FAILED");
         return sb.ToString();
+    }
+
+    /// <summary>A tiny JPEG header with an EXIF block (little-endian): make, exposure, f-number, ISO and GPS latitude.</summary>
+    private static byte[] SampleExifJpeg()
+    {
+        var t = new List<byte>();
+        void U16(int v) { t.Add((byte)v); t.Add((byte)(v >> 8)); }
+        void U32(long v) { U16((int)(v & 0xFFFF)); U16((int)(v >> 16)); }
+        void Entry(int tag, int type, int count, long value) { U16(tag); U16(type); U32(count); U32(value); }
+        // Header, then IFD0 at 8: Make ("pxd" inline), Exif pointer, GPS pointer.
+        t.AddRange("II*\0"u8.ToArray()); U32(8);
+        U16(3); Entry(0x010F, 2, 4, 0x00647870); Entry(0x8769, 4, 1, 50); Entry(0x8825, 4, 1, 104); U32(0);
+        // Exif IFD at 50: exposure time and f-number (rationals at 160 and 168), ISO (inline).
+        U16(3); Entry(0x829A, 5, 1, 160); Entry(0x829D, 5, 1, 168); Entry(0x8827, 3, 1, 400); U32(0);
+        while (t.Count < 104) t.Add(0);
+        // GPS IFD at 104: latitude ref "N", latitude (3 rationals at 176).
+        U16(2); Entry(1, 2, 2, 'N'); Entry(2, 5, 3, 176); U32(0);
+        while (t.Count < 160) t.Add(0);
+        U32(1); U32(250); U32(28); U32(10);              // 160: 1/250, 168: 28/10
+        U32(51); U32(1); U32(30); U32(1); U32(0); U32(1); // 176: 51° 30′ 0″
+        var app1 = new List<byte> { 0xFF, 0xD8, 0xFF, 0xE1, (byte)((t.Count + 8) >> 8), (byte)(t.Count + 8) };
+        app1.AddRange("Exif\0\0"u8.ToArray());
+        app1.AddRange(t);
+        app1.AddRange(new byte[] { 0xFF, 0xD9 });
+        return app1.ToArray();
     }
 
     /// <summary>

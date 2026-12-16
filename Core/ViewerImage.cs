@@ -16,6 +16,8 @@ public sealed class ViewerImage : IDisposable
     public bool HasAlpha { get; init; }
     public long FileSize { get; init; }
     public DateTime Modified { get; init; }
+    /// <summary>Every EXIF field the file carries (empty when it has none), for the details panel.</summary>
+    public IReadOnlyList<ExifField> Exif { get; set; } = [];
 
     public int Width => Frames[0].PixelSize.Width;
     public int Height => Frames[0].PixelSize.Height;
