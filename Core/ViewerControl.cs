@@ -87,6 +87,15 @@ public sealed class ViewerControl : Grid
     /// <summary>Where the host window puts its minimize / maximize / close buttons.</summary>
     public Panel CaptionSlot => _captionSlot;
     public ImageCanvas Canvas => _canvas;
+
+    /// <summary>The image area (canvas, messages, toolbar): a host may lay its own overlays on top (tips…).</summary>
+    public Panel Area { get; private set; } = null!;
+
+    /// <summary>Under the empty state's text and Open button: a host's extras (recent folders…). Empty by default.</summary>
+    public StackPanel EmptyExtras { get; } = new() { Spacing = 8, HorizontalAlignment = HorizontalAlignment.Center };
+
+    /// <summary>At the end of the floating toolbar: a host's extra buttons. Empty (and hidden) by default.</summary>
+    public StackPanel ToolbarExtras { get; } = new() { Orientation = Orientation.Horizontal, Spacing = 2, IsVisible = false };
     public string? CurrentPath => _pos >= 0 && _pos < _order.Count ? _files[_order[_pos]] : null;
     public int Count => _files.Count;
     public bool IsPlaying => _playing;
@@ -126,6 +135,7 @@ public sealed class ViewerControl : Grid
 
         // ---- Image area ----
         var area = new Panel();
+        Area = area;
         Grid.SetRow(area, 1);
         Children.Add(area);
         area.Children.Add(_canvas);
@@ -198,6 +208,7 @@ public sealed class ViewerControl : Grid
             _ = PickAndOpenAsync();
         };
         emptyStack.Children.Add(_emptyOpen);
+        emptyStack.Children.Add(EmptyExtras);
         _empty = new Border { Child = emptyStack, Background = Brushes.Transparent, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         area.Children.Add(_empty);
 
@@ -262,6 +273,8 @@ public sealed class ViewerControl : Grid
         bar.Children.Add(_open);
         _feedback = new TextButton("?", "Send feedback: report a problem, ask a question or suggest an idea", () => _sendFeedback?.Invoke()) { IsVisible = false };
         bar.Children.Add(_feedback);
+        ToolbarExtras.Children.CollectionChanged += (_, _) => ToolbarExtras.IsVisible = ToolbarExtras.Children.Count > 0;
+        bar.Children.Add(ToolbarExtras);
 
         _pill = new Border
         {

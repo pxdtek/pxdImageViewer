@@ -27,6 +27,8 @@
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.4" />
     <ProjectReference Include="..\Core\pxdImageViewer.Core.csproj" />
+    <!-- The README screenshot tool draws the app's own first-use screens too -->
+    <InternalsVisibleTo Include="pxdImageViewer.Screenshots" />
   </ItemGroup>
 
 </Project>
