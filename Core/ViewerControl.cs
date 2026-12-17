@@ -30,6 +30,7 @@ public sealed class ViewerControl : Grid
     private readonly TextBlock _messageText = new();
     private readonly Border _info;
     private readonly TextBlock _infoText = new();
+    private readonly Grid _exifGrid = new() { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
     private readonly Border _empty;
     private readonly Border _emptyOpen;
     private readonly TextBlock _zoomText = new();
@@ -145,12 +146,22 @@ public sealed class ViewerControl : Grid
         _infoText.Foreground = ViewerTheme.Text;
         _infoText.FontSize = 12;
         _infoText.LineHeight = 19;
-        _info = Card(_infoText);
+        // The details card: the basics, then every EXIF field the file has. It scrolls when that's more than fits
+        // (camera RAW files carry a lot), so it takes the wheel; the bottom margin keeps it clear of the toolbar.
+        var infoStack = new StackPanel { Spacing = 10, Margin = new Thickness(0, 0, 14, 0) }; // room for the scroll bar
+        infoStack.Children.Add(_infoText);
+        infoStack.Children.Add(_exifGrid);
+        _info = Card(new ScrollViewer
+        {
+            Content = infoStack,
+            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
+            VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
+        });
         _info.HorizontalAlignment = HorizontalAlignment.Left;
         _info.VerticalAlignment = VerticalAlignment.Top;
-        _info.Margin = new Thickness(14);
+        _info.Margin = new Thickness(14, 14, 14, 84);
+        _info.MaxWidth = 520;
         _info.IsVisible = false;
-        _info.IsHitTestVisible = false;
         area.Children.Add(_info);
 
         // ---- Empty state ----
@@ -656,6 +667,8 @@ public sealed class ViewerControl : Grid
     private void UpdateInfo()
     {
         if (!_info.IsVisible) return;
+        _exifGrid.Children.Clear();
+        _exifGrid.RowDefinitions.Clear();
         if (_canvas.Image is not { } img)
         {
             _infoText.Text = CurrentPath is { } p ? Path.GetFileName(p) : "No image";
@@ -671,6 +684,66 @@ public sealed class ViewerControl : Grid
             $"{FormatSize(img.FileSize)}  ·  modified {img.Modified:yyyy-MM-dd HH:mm}",
         };
         _infoText.Text = string.Join("\n", lines);
+        FillExif(img.Exif);
+    }
+
+    /// <summary>The EXIF fields as a two-column list (name, value) under a heading per group.</summary>
+    private void FillExif(IReadOnlyList<ExifField> fields)
+    {
+        var row = 0;
+        void Add(Control c, int column, int span = 1)
+        {
+            Grid.SetRow(c, row);
+            Grid.SetColumn(c, column);
+            Grid.SetColumnSpan(c, span);
+            _exifGrid.Children.Add(c);
+        }
+        void NextRow()
+        {
+            _exifGrid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            row++;
+        }
+
+        if (fields.Count == 0)
+        {
+            Add(new TextBlock { Text = "No EXIF data", Foreground = ViewerTheme.Muted, FontSize = 12 }, 0, 2);
+            NextRow();
+            return;
+        }
+        string? group = null;
+        foreach (var f in fields)
+        {
+            if (f.Group != group)
+            {
+                group = f.Group;
+                Add(new TextBlock
+                {
+                    Text = group switch { "Photo" => "PHOTO", "GPS" => "LOCATION (GPS)", _ => "IMAGE" },
+                    Foreground = ViewerTheme.Accent,
+                    FontSize = 11,
+                    FontWeight = FontWeight.SemiBold,
+                    Margin = new Thickness(0, row == 0 ? 0 : 10, 0, 4),
+                }, 0, 2);
+                NextRow();
+            }
+            Add(new TextBlock
+            {
+                Text = f.Name,
+                Foreground = ViewerTheme.Muted,
+                FontSize = 12,
+                LineHeight = 19,
+                Margin = new Thickness(0, 0, 16, 0),
+            }, 0);
+            Add(new SelectableTextBlock
+            {
+                Text = f.Value,
+                Foreground = ViewerTheme.Text,
+                FontSize = 12,
+                LineHeight = 19,
+                TextWrapping = TextWrapping.Wrap,
+            }, 1);
+            NextRow();
+        }
     }
 
     private void ShowMessage(string text)

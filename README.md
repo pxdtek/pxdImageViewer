@@ -18,7 +18,9 @@ It's a standalone app, and it's also the image viewer built into [pxd Commander]
 - **Fast:** native build, ready about 0.2 s after launch; the next and previous images are decoded ahead of time.
 - **Formats:** JPEG, PNG, GIF and WebP (animated too), BMP, ICO, and through Windows' codecs TIFF, JPEG XR, HEIC,
   AVIF, JPEG XL and camera RAW (as far as the installed codecs allow). Camera photos are turned upright automatically.
-- Lossless rotate, full screen, a details panel, drag and drop, and settings that are remembered.
+- Lossless rotate, full screen, drag and drop, and settings that are remembered.
+- **Details panel (I)** with every EXIF field the photo carries: camera and lens, exposure, dates, GPS position and more
+  (JPEG, TIFF, camera RAW, PNG, WebP, HEIC/AVIF and JPEG XL). It scrolls, and values can be selected and copied.
 - **Send feedback:** the **?** button on the bar opens a small window to report a problem, ask a question or suggest an idea. It goes to [pxd support](https://pxdtek.com/support), and you get a ticket number and a page to follow it. The app's version, Windows version and the viewer's settings go with it only if you leave that ticked, and you can read them first.
 - **Stays up to date:** when a newer release is out, the standalone app updates itself before it opens (set `PXD_NO_UPDATE=1` to stop that).
 

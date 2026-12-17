@@ -33,7 +33,7 @@ public static class ImageLoader
         Exception? skiaError = null;
         try
         {
-            if (LoadWithSkia(path, bytes, fi, ct) is { } img) return img;
+            if (LoadWithSkia(path, bytes, fi, ct) is { } img) return WithExif(img, bytes);
         }
         catch (OperationCanceledException)
         {
@@ -48,13 +48,19 @@ public static class ImageLoader
         {
             var (bmp, format) = Wic.Decode(path);
             if (bmp is not null)
-                return new ViewerImage
+                return WithExif(new ViewerImage
                 {
                     Path = path, Frames = [bmp], Format = format, HasAlpha = true, FileSize = fi.Length, Modified = fi.LastWriteTime,
-                };
+                }, bytes);
         }
         throw skiaError ?? new NotSupportedException("This image format isn't supported" +
             (OperatingSystem.IsWindows() ? " (Windows may need its codec from the Microsoft Store)." : "."));
+    }
+
+    private static ViewerImage WithExif(ViewerImage img, byte[] bytes)
+    {
+        img.Exif = pxdImageViewer.Exif.Read(bytes);
+        return img;
     }
 
     private static ViewerImage? LoadWithSkia(string path, byte[] bytes, FileInfo fi, CancellationToken ct)
