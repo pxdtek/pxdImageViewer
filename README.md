@@ -24,6 +24,8 @@ It's a standalone app, and it's also the image viewer built into [pxd Commander]
 - **Send feedback:** the **?** button on the bar opens a small window to report a problem, ask a question or suggest an idea. It goes to [pxd support](https://pxdtek.com/support), and you get a ticket number and a page to follow it. The app's version, Windows version and the viewer's settings go with it only if you leave that ticked, and you can read them first.
 - **Stays up to date:** when a newer release is out, the standalone app updates itself before it opens (set `PXD_NO_UPDATE=1` to stop that).
 
+![Details panel with a photo's EXIF data](docs/screenshots/exif.png)
+
 ![Zoomed far into a pixel-art image, with the pixel grid](docs/screenshots/pixels.png)
 
 ## Keys
@@ -63,7 +65,7 @@ Needs the .NET 10 SDK and, for the native build, Visual Studio's C++ build tools
 
 `pxdImageViewer.exe <image-or-folder> [--slideshow]` opens a file or folder directly.
 `--self-test <image> <report.txt>` checks a build without opening a window.
-`dotnet run --project tools\Screenshots -c Release -- docs\screenshots` re-renders `viewer.png` headless (Avalonia.Headless, made-up sample images in a temp folder).
+`dotnet run --project tools\Screenshots -c Release -- docs\screenshots` re-renders `viewer.png` and `exif.png` headless (Avalonia.Headless, made-up sample images in a temp folder).
 
 ## Layout
 

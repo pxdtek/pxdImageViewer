@@ -34,3 +34,5 @@ appsettings.*.local.json
 # Local build
 pxdImageViewer-build/
 
+
+packaging/out/

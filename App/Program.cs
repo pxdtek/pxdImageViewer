@@ -22,7 +22,8 @@ internal static class Program
         // Update before the app opens: a newer release replaces the files in this folder and starts again with the same
         // arguments. pxdUpdate skips --self-test, dev builds (bin\ / obj\), PXD_NO_UPDATE=1, offline and a slow GitHub;
         // the --write-icon build step never updates.
-        if (args is not ["--write-icon", _] && pxdStandard.pxdUpdate.BeforeStart(Repo, AssetPattern, args))
+        // The Store updates the Store build itself; apps from the Store may not update themselves.
+        if (args is not ["--write-icon", _] and not ["--store-assets", _] && !Packaged.IsPackaged && pxdStandard.pxdUpdate.BeforeStart(Repo, AssetPattern, args))
             return;
 
         // Build step: "--write-icon <file.ico>" renders the app icon and exits.
@@ -30,6 +31,13 @@ internal static class Program
         {
             BuildAvaloniaApp().SetupWithoutStarting();
             AppIcon.WriteIco(ico);
+            return;
+        }
+        // Build step: "--store-assets DIR" draws the MSIX logos (packaging\build-msix.ps1).
+        if (args is ["--store-assets", var assetDir])
+        {
+            BuildAvaloniaApp().SetupWithoutStarting();
+            StoreAssets.WriteLogos(assetDir);
             return;
         }
         // Off-screen check of a build: "--self-test <image> <report.txt>" decodes, renders and saves settings, no window.
@@ -88,6 +96,7 @@ internal sealed class ViewerApp : Application
             pxdStandard.pxdChrome.Configure("pxdImageViewer", Path.GetDirectoryName(ViewerSettings.FilePath)!);
             w.Viewer.SendFeedback = () => Feedback.Show(w);
             desktop.MainWindow = w;
+            _ = new FirstUse(w);
             if (Program.StartPath is { } p && (File.Exists(p) || Directory.Exists(p)))
                 w.Viewer.Open(Path.GetFullPath(p), Program.StartSlideshow);
         }

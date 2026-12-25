@@ -56,7 +56,7 @@ internal static class AppIcon
         ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#89CFF0")), 2.6, lineCap: PenLineCap.Round), new Point(69, 64), new Point(69, 74));
     }
 
-    private static RenderTargetBitmap Render(int px)
+    internal static RenderTargetBitmap Render(int px)
     {
         var bmp = new RenderTargetBitmap(new PixelSize(px, px), new Vector(96, 96));
         using (var ctx = bmp.CreateDrawingContext()) Draw(ctx, px);
