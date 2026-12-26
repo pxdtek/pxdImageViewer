@@ -63,6 +63,7 @@ internal static class SelfTest
             Check(!again && Directory.Exists(oldDir) && File.ReadAllText(Path.Combine(newDir, "settings.json")).Contains('9'), "migration: second run is a no-op");
             Check(!ViewerMigration.Folder(Path.Combine(dir, "missing"), Path.Combine(dir, "x")), "migration: nothing to move is a no-op");
 
+            Check(PinchTest.Run(img), "trackpad pinch follows pointer and reverses immediately");
             var viewer = new ViewerControl();
             viewer.Measure(new Size(1000, 700));
             viewer.Arrange(new Rect(0, 0, 1000, 700));

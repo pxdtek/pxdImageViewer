@@ -48,6 +48,15 @@ public sealed class ImageCanvas : Control
 
     public ImageCanvas()
     {
+        PointerTouchPadGestureMagnify += (_, e) =>
+        {
+            if (_image is null) return;
+            var delta = e.Delta.Y != 0 ? e.Delta.Y : e.Delta.X;
+            if (!double.IsFinite(delta) || delta == 0) return;
+            // Apply incremental magnification immediately, without wheel stops or animation lag.
+            SetZoom(_zoom * Math.Max(0, 1 + delta), e.GetPosition(this));
+            e.Handled = true;
+        };
         Focusable = true;
         ClipToBounds = true;
         Cursor = new Cursor(StandardCursorType.Arrow);
